@@ -2,7 +2,7 @@
 title: Building an Audit Trail with Claude
 date: 2026-12-24
 description: Designing an audit trail around DynamoDB Streams, S3 and Athena and implementing it with Claude.
-draft: true
+draft: false
 slug: /blog/building-an-audit-trail-with-claude
 template: post
 ---
