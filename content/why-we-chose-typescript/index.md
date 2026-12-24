@@ -1,7 +1,7 @@
 ---
 title: Why We Chose TypeScript - and Why That Decision Matters for Agentic AI
 date: 2026-01-28
-description: How language choice shapes what agentic workflows are possible
+description: How language and library choices affect working with coding agents.
 draft: false
 slug: /blog/why-we-chose-typescript
 template: post
@@ -9,94 +9,42 @@ template: post
 
 _This is the first post in a series where I’ll share how I use AI in practice on a real SaaS project - what works, what doesn’t, and where the hype breaks down._
 
-When people talk about "agentic AI", the conversation usually starts with models, prompts, or orchestration frameworks. That's understandable - those are the visible parts. But in practice, the real constraints on what kind of agentic workflows a product can support are decided much earlier, often years before anyone seriously talks about AI.
+Recently I spent a session with Claude Opus implementing a fairly complex interaction using React Flow. It involved maintaining the state of a graph, dealing with user interactions and various layout constraints. I was quite impressed with the results. Claude seemed to understand how React Flow applications are generally built and was able to make changes that fit into the existing implementation.
 
-They are decided in places that don't look particularly "AI-related" at the time: language choice, system boundaries, conventions, and the general predictability of the codebase under change.
+I have a considerably less pleasant experience working with Claude on the parts of our codebase that use ElectroDB.
 
-For us, choosing TypeScript was one of those decisions. At the time, it had nothing to do with artificial intelligence. In hindsight, it turned out to be one of the most important preconditions for building agentic systems that we actually trust.
+ElectroDB is a library we use to model our data in DynamoDB and interact with it. It's written in TypeScript, just like React Flow, but even after working with it for a while I still need to refer to its documentation to remember which combinations of attributes, indexes and operations are valid. No model I've tried has been able to work with it reliably without making similar mistakes.
 
----
+I suspect some of the difference has to do with how much information is available about the two libraries. There are plenty of examples of people building things with React Flow, and it's built on top of React, with which the models are extremely familiar. ElectroDB has a fairly opinionated API for expressing DynamoDB access patterns. A lot of the information about how to use it properly is particular to that library and isn't necessarily apparent from the TypeScript code that uses it.
 
-## Popularity as a system property
+Both libraries are useful to us, but I have to spend considerably more time checking the work that Claude does with one of them.
 
-TypeScript is not the most elegant language. It is not the most expressive, nor the most minimal. There are languages with cleaner type systems, more powerful abstractions, and far more aesthetic coherence.
+## Why TypeScript?
 
-None of that mattered as much as one simple fact: TypeScript is widely used.
+We chose TypeScript long before we were using coding agents on the project. It wasn't because I thought TypeScript was a particularly elegant language. I've worked with languages that have much nicer type systems, and there are quite a few things about JavaScript that I don't like.
 
-Agentic systems do not live in pristine, greenfield codebases. They operate inside large, evolving systems that have been shaped by years of product pressure, organizational constraints, and incremental decisions. In those environments, elegance tends to break down quickly. What holds instead are conventions, shared patterns, and a general sense of "how things are usually done".
+What mattered to us was how widely used it was.
 
-Popularity creates that shared ground. It means architectural patterns are familiar rather than novel. It means most engineers joining the team already have an intuition for how the system likely behaves. It means there is a large body of collective experience about what works, what fails, and where the sharp edges are.
+We were building a SaaS application and practically everything we needed to work on was well supported in the JavaScript ecosystem, from the frontend to interacting with AWS and various third-party APIs. Using the same language across different parts of the application made it easier to work on more than one of those parts and to share code where that made sense.
 
-From an agentic perspective, this matters because agents reason over systems in much the same way humans do: by relying on patterns and expectations. A popular language embeds those expectations into the ecosystem. An elegant but uncommon language often requires rediscovery, explanation, and interpretation at every layer.
+It also meant that a developer joining our team could be reasonably familiar with our way of doing things without having worked on our particular codebase. There are plenty of examples of how to work with the technologies we use and, perhaps more importantly, there are plenty of examples of what to do when something goes wrong.
 
-Agentic workflows benefit far more from familiarity than from cleverness.
+I hadn't anticipated how important these considerations would be to the way we work with AI.
 
----
+A coding agent has to navigate much the same ecosystem as a developer. The more conventional our choices are, the less context I need to provide about how to go about implementing a feature. If an agent is having trouble with a popular library it has a fairly good chance of finding a relevant example. If the library is less commonly used, its documentation and tests become that much more important.
 
-## Ecosystem density as an AI constraint
+This isn't a particularly compelling reason to choose a language if it doesn't do what you need it to do. But for the kind of application we're building, it's been a nice benefit of our choice of TypeScript.
 
-One of the less discussed aspects of AI systems is that they are heavily shaped by the distribution of existing knowledge. Models reason better about domains where there is a large volume of real-world code, documentation, examples, and production usage.
+## TypeScript and reviewing code
 
-JavaScript and TypeScript dominate modern SaaS infrastructure. Most cloud SDKs, third-party APIs, internal tooling, and integration examples are either written in TypeScript or designed with it in mind. This has a very practical consequence for agentic systems: fewer translation steps.
+One of the things I like about TypeScript for AI-assisted development is that an agent can discover quite a bit about how the application works by looking at its types. If we have well-defined interfaces between parts of the application, it's easier for the agent to understand what information is available to it and what shape the code it writes needs to take.
 
-Every time an agent has to mentally "cross a boundary" - from one language, paradigm, or abstraction style to another - you increase the risk of misinterpretation. Adapters, wrappers, and glue code might look clean to humans, but they introduce ambiguity for automated reasoning.
+It's useful for me when reviewing that code, too. I can see what has changed in the contract between two parts of the system, rather than having to infer it from their implementations. And if an agent changes an interface, the TypeScript compiler can help identify other parts of the application affected by the change.
 
-By working in an ecosystem where most tools already speak the same language, agents can operate closer to the actual execution environment. They can reason about asynchronous flows, error handling, data shapes, and APIs with fewer hidden assumptions.
+Of course, the fact that code compiles doesn't mean it's correct. The ElectroDB example is a good illustration of that. There are rules about how to query our data that can't be inferred just from the fact that an operation is well typed.
 
-Ecosystem size, in this sense, is not just a convenience. It is a real capability multiplier for AI-driven systems.
+I find the value of TypeScript here has as much to do with how we structure our own application as it does with the language itself. Explicit interfaces, predictable APIs and familiar conventions are things we need to think about when building the system. Choosing TypeScript doesn't do that work for us.
 
----
+I'm talking mainly about using coding agents to develop our application, rather than building AI functionality into the application itself. Those are two different things, even though several of the same architectural decisions can be useful in both cases.
 
-## When AI feels magical - and when it completely falls apart
-
-This difference becomes obvious the moment you actually sit down and work with modern models inside a real codebase.
-
-Recently, I spent a session with Claude Opus working on a fairly complex interaction built with react-flow. The task involved reasoning about graph state, user interactions, layout constraints, and incremental UI changes. The results were genuinely impressive. The model understood the abstractions, followed established patterns, and was able to propose changes that were not just syntactically correct, but structurally aligned with how react-flow applications are typically built.
-
-That wasn't an accident.
-
-React, react-flow, and the surrounding ecosystem are extremely well-represented in public code, documentation, and examples. The abstractions are consistent, the patterns repeat, and the "shape" of a correct solution is widely shared. The model wasn't guessing - it was operating inside a dense, familiar conceptual space.
-
-Now contrast that with something like ElectroDB, a popular DynamoDB ORM.
-
-Despite being written in TypeScript, ElectroDB represents a very different kind of abstraction. It encodes DynamoDB access patterns through a highly opinionated DSL, with behavior that is difficult to infer without already knowing the library extremely well. Even experienced developers often need the documentation open constantly to remember which combinations of attributes, indexes, and operations are valid.
-
-In practice, no model I've tried can reliably reason about ElectroDB without making mistakes. Not because the model is "bad", but because the abstraction itself is opaque. The mental model required to use it correctly lives almost entirely in the documentation and in the heads of experienced users. It is not easily derivable from the code alone.
-
-This contrast is revealing. Agentic systems perform best not where abstractions are powerful, but where they are legible. They struggle when correct usage depends on implicit knowledge or memorized rules rather than observable structure.
-
----
-
-## Shared mental models between humans and agents
-
-A recurring mistake in discussions about agentic AI is the assumption that agents will eventually replace human reasoning. In real products, that is rarely the goal. What actually matters is collaboration.
-
-Agents propose changes. Humans review them. Agents explain decisions. Humans adjust intent. Over time, trust is built not because agents are always right, but because their behavior is legible and predictable.
-
-TypeScript helps here not by enforcing correctness, but by externalizing structure. Interfaces, schemas, and explicit contracts make intent visible. They give both humans and agents something concrete to reason about.
-
-When a model works well with tools like React or react-flow, it's because those tools encode their constraints in ways that are discoverable. When a model fails with something like ElectroDB, it's often because the real rules live outside the code.
-
-Agentic workflows break down when understanding requires memorization rather than reasoning.
-
----
-
-## Predictability over flexibility
-
-There is a common intuition that agentic systems require maximum flexibility. In practice, the opposite is true.
-
-The most effective agentic workflows are built around predictable surfaces: stable APIs, explicit schemas, deterministic side effects, and clearly defined responsibilities. Agents are powerful not because they can do anything, but because they can operate safely within well-understood constraints.
-
-TypeScript nudges teams toward this style of system. It encourages explicit boundaries and shared contracts. It makes it easier to build systems where proposed changes can be reviewed, validated, and reasoned about before they are applied.
-
-Agentic systems amplify whatever architecture they sit on top of. If the underlying system is implicit and opaque, agents amplify confusion. If it is explicit and predictable, agents become reliable collaborators.
-
----
-
-## The real takeaway
-
-Choosing TypeScript did not make our product "AI-native". It made it agent-ready.
-
-Agentic AI is not primarily a question of intelligence. It is a question of legibility. Models thrive in ecosystems where structure is visible, conventions are shared, and correct behavior can be reasoned about rather than memorized.
-
-Sometimes the most future-proof decision you can make is choosing the most boring option available - and then being disciplined about how you use it.
+There were a lot of things I considered when choosing a language for the project. How easy it would be for an AI agent to work on it wasn't one of them. I'm quite happy that the things that made TypeScript a sensible choice for our team have also made it a sensible choice for the way we're working now.
