@@ -1,56 +1,47 @@
 ---
 title: AI Killed Clever Libraries
 date: 2026-02-06
-description: Why popular, boring libraries beat elegant ones in AI-assisted workflows
+description: Why a library's ecosystem matters when you're working with coding agents.
 draft: false
 slug: /blog/ai-killed-clever-libraries
 template: post
 ---
 
-_This is the second post in a series where I share how I use AI in practice on a real SaaS project -- what works, what doesn’t, and where the hype breaks down._
+_This is the second post in a series where I share how I use AI in practice on a real SaaS project - what works, what doesn’t, and where the hype breaks down._
 
-For most of my career, I picked tools the same way many engineers do: by reaching for elegance. I liked small APIs, clean abstractions, and libraries that felt like someone had really thought about the problem. When an LLM recommends something with that same "clever-but-minimal" vibe, it's easy to trust it--especially when the recommendation comes packaged with confident reasoning.
+For much of my career I used to get quite excited about discovering a library with a particularly good API. I liked libraries that kept their scope small and felt as if somebody had put a lot of thought into how they were going to be used. I still do.
 
-The problem is that cleverness doesn't age well. In practice, the libraries that feel the most "right" in isolation are often the ones that quietly fall behind the ecosystem around them. You don't notice it on day one. You notice it when you're a few weeks in, when the examples don't work, when the docs describe an API that changed two releases ago, or when a dependency chain pulls you into deprecated packages you didn't choose.
+The problem is that it's relatively easy to evaluate a library when you're getting started with it. You only really find out how good a job the maintainers have done with the documentation and how well the library is supported when you do something a little more complicated. You might be relying on examples that were written for a previous version, or discover that an issue affecting you hasn't received a response in months.
 
-## What breaks first is the ecosystem
+Those were things I was fairly willing to deal with when I was writing code myself. I'm somewhat less inclined to deal with them now that I'm working with coding agents.
 
-Usually the core idea is fine. The implementation might even be excellent. What fails is everything around it: documentation drift, incomplete examples, stale Stack Overflow answers, and issues that never get a response. For a human, this is frustrating but survivable. You can read source, skim old issues, patch locally, and keep moving. You pay a tax, but you stay in control.
+## When the documentation doesn't help
 
-Where this becomes more than an annoyance is when you're relying on AI assistance to keep velocity high. The ecosystem isn't just "nice to have" anymore--it's part of what keeps the development loop grounded. When the ground disappears, the whole loop changes.
+In my [previous post about TypeScript](/blog/why-we-chose-typescript) I wrote about how differently Claude works with React Flow and ElectroDB. Both are useful libraries that are written in the same language, but I need to intervene considerably more often when Claude is working with the latter.
 
-## Agents don't degrade gracefully
+The problem is particularly frustrating when the model gets stuck trying to do something that isn't supported by a library. Sometimes it's using an API that existed in an earlier version of the library, and sometimes it's suggesting one that doesn't exist at all. It can take several attempts to get it to abandon that approach. In the time I've spent doing this I might as well have gone and read the documentation myself.
 
-Humans adapt. Agents don't, at least not in the same way. When an agent runs into a documentation gap or a version mismatch, it tends to keep pushing on the same surface. It will retry the failing approach with minor variations, propose fixes that sound plausible, and invent APIs that would make sense if the library still worked the way the docs claim it does.
+With a library that a lot of people use, both Claude and I have a much better chance of coming across somebody who has already tried to do what we're trying to do. There may be an issue on GitHub about it, or an example in somebody else's codebase. There's also a good chance the model has already seen examples of how to work with the library during its training.
 
-That failure mode is subtle because it looks productive. There's always more code being generated, more attempts, more suggestions. But the output stops being connected to reality. Instead of making forward progress, you spend time filtering confident noise.
+That doesn't mean a larger or more popular library is necessarily better designed. It's just considerably easier to find help when you have trouble using it.
 
-## When unsure, the model hand-rolls
+## When the model decides to write its own library
 
-Even when a good library exists, models often avoid using it. Depending on a library means committing to an API surface that the model may only partially recall, plus a bunch of version-specific details that aren't in the prompt. From the model's perspective, it's often safer to just implement a "good enough" subset.
+One of the things that bothers me about working with coding agents is their propensity to implement things for which perfectly good libraries already exist.
 
-So you get bespoke parsing, homemade retry logic, a quick caching layer, or a hand-built rate limiter. It's not always wrong, but it tends to be shallow. It ignores the weird cases, the concurrency hazards, the production scars--the things that pushed a library into existence in the first place. You end up recreating old bugs in new code, except now it feels "fresh" because it was generated.
+Writing a quick retry mechanism, a cache or a rate limiter is fairly straightforward. It takes quite a bit more effort to account for the things that happen when you're using one of these in production. I'd much rather use something that other people have been using for years than discover all of those problems for ourselves.
 
-## Popularity becomes a practical advantage
+An LLM can generate the implementation in a matter of seconds, which is exactly what makes it so tempting to accept it. But the time it took to implement something was never the only consideration in deciding whether we should maintain it ourselves. Ideally I'd like the model to first see if there's a library we're already using that can do the job.
 
-This is the part that used to feel unfair to me: popular tools are often messier. They have historical baggage. They ship features you'll never touch. They aren't elegant in the way a tight side project can be. But they come with something that matters more in an AI-assisted workflow: a living ecosystem.
+## What I look for in a library now
 
-With popular frameworks, there are recent examples, current blog posts, answered questions, and issues that reflect the code as it exists today. Even when the official docs are imperfect, the collective output of the community fills in the gaps. That creates many more "anchors" for both you and the model. When something breaks, you're less likely to fall into a reality mismatch where the model is reasoning from an outdated mental snapshot.
+I think I've become a little more conservative in the way I choose libraries. These are some of the things I pay attention to:
 
-## Popularity is also a proxy for model reliability
+- Is the project still maintained? How long do reported bugs tend to go unaddressed?
+- Is there more than one person maintaining it?
+- Is the documentation useful for the version we're actually going to use?
+- Are people using it in production, and can I find examples of how they're using it?
 
-There's a second-order effect here that's easy to miss. For an LLM, popularity isn't just social proof--it's training data density. The more widely a tool is used, the more likely it is that common usage patterns are represented in examples, discussions, and code. That makes it easier for the model to stay on the rails. It's less tempted to improvise, and more likely to converge on solutions that actually work.
+I don't think a library needs a new release every week to be worth using. Some fairly mature pieces of software don't need to change very often. And there are certainly cases where a less well-known library is a better fit for what we need. I'd still want to understand what we're taking on in terms of maintaining it or working around its limitations.
 
-This doesn't mean popular equals good. It means popular equals recoverable. When you hit a snag, there's enough shared context in the world for both you and the model to find your way back.
-
-## My dependency checklist got more boring
-
-This has pushed me to change how I evaluate libraries. I care less about whether something feels "right" and more about whether it's alive. Recent commits matter. Multiple maintainers matter. Ongoing discussion matters. Evidence that people are using the tool in production matters. These are boring signals, but they correlate strongly with whether the tool will still be usable when you need it--especially when you're asking an agent to navigate it.
-
-It also changes how I think about long-term maintenance. Clever tools often encode a very specific mental model. That can be a strength early on, but it becomes brittle as systems evolve. Popular tools tend to absorb change better, not because they're prettier, but because they accumulate migrations, workarounds, and shared understanding over time.
-
-## The conclusion I didn't expect
-
-If you're building systems you expect to grow--and you expect AI agents to be part of the loop--then elegance is secondary. The safest choice is often the boring one: popular, actively maintained frameworks that come with an ecosystem big enough to keep both humans and machines grounded.
-
-Cleverness without an ecosystem doesn't stay clever for long. It just turns into technical debt with a nice API.
+Much of this was good advice even before AI. The difference for me is that the amount of time I have to spend helping an agent navigate a dependency has become a factor in choosing it. If two libraries solve the same problem reasonably well, I'd be hard pressed to justify picking the one whose behaviour I have to explain to Claude every time I want to implement something with it.

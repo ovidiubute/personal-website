@@ -273,3 +273,94 @@ article.page.detail {
     padding-bottom: 0;
   }
 }
+
+// Audit trail architecture: show data flowing across two rows on wide screens
+// and in a single, readable sequence on narrow screens.
+.audit-diagram {
+  margin: $space-8 0;
+
+  .audit-diagram-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-1;
+  }
+
+  .audit-node {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: $space-1;
+    padding: $space-3 $space-4;
+    border: 1px solid $gray-300;
+    background: $white;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 0.9rem;
+    line-height: 1.45;
+
+    strong {
+      font-family: $font-family-display;
+      font-size: 1rem;
+      color: $black;
+    }
+
+    span {
+      color: $gray-700;
+    }
+  }
+
+  .audit-storage {
+    border-color: $accent;
+    background: rgba($accent, 0.04);
+  }
+
+  .audit-arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    line-height: 1;
+    font-size: 1.35rem;
+    color: $gray-600;
+
+    &::before {
+      content: "\2193";
+    }
+  }
+
+  figcaption {
+    margin-top: $space-3;
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: $gray-600;
+  }
+
+  @media (min-width: 900px) {
+    .audit-diagram-flow {
+      grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(0, 1fr);
+      grid-template-areas:
+        "sources arrow1 database arrow2 processing"
+        ".       .      .        .      arrow3"
+        "history arrow5 query    arrow4 storage";
+    }
+
+    .audit-sources { grid-area: sources; }
+    .audit-database { grid-area: database; }
+    .audit-processing { grid-area: processing; }
+    .audit-storage { grid-area: storage; }
+    .audit-query { grid-area: query; }
+    .audit-history { grid-area: history; }
+
+    .audit-arrow-1 { grid-area: arrow1; }
+    .audit-arrow-2 { grid-area: arrow2; }
+    .audit-arrow-3 { grid-area: arrow3; }
+    .audit-arrow-4 { grid-area: arrow4; }
+    .audit-arrow-5 { grid-area: arrow5; }
+
+    .audit-arrow-1::before,
+    .audit-arrow-2::before { content: "\2192"; }
+
+    .audit-arrow-4::before,
+    .audit-arrow-5::before { content: "\2190"; }
+  }
+}

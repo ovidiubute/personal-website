@@ -23,6 +23,41 @@ I didn't want to add another write operation to our codebase every time we wrote
 
 I knew there was a way of implementing this using DynamoDB Streams. We take the old and new versions of an item from the stream and store them as JSON in S3, processing the changes asynchronously using SQS and Lambda. I use Athena to query the data. I also had a conversation with an AWS solutions architect about the design. I don't like designing things in a vacuum and I don't think that has changed because I have access to an LLM.
 
+<figure class="audit-diagram">
+  <div class="audit-diagram-flow" role="group" aria-label="Audit trail data flow from application writes to the history interface">
+    <div class="audit-node audit-sources">
+      <strong>Application writes</strong>
+      <span>Web UI, API, MCP, Step Functions</span>
+    </div>
+    <div class="audit-arrow audit-arrow-1" aria-hidden="true"></div>
+    <div class="audit-node audit-database">
+      <strong>DynamoDB</strong>
+      <span>Streams capture old and new item images</span>
+    </div>
+    <div class="audit-arrow audit-arrow-2" aria-hidden="true"></div>
+    <div class="audit-node audit-processing">
+      <strong>Audit processing</strong>
+      <span>SQS queue and Lambda workers</span>
+    </div>
+    <div class="audit-arrow audit-arrow-3" aria-hidden="true"></div>
+    <div class="audit-node audit-storage">
+      <strong>Amazon S3</strong>
+      <span>Old and new JSON objects<br>Tagged retention: 30 days–7 years</span>
+    </div>
+    <div class="audit-arrow audit-arrow-4" aria-hidden="true"></div>
+    <div class="audit-node audit-query">
+      <strong>Amazon Athena</strong>
+      <span>Queries audit data in S3</span>
+    </div>
+    <div class="audit-arrow audit-arrow-5" aria-hidden="true"></div>
+    <div class="audit-node audit-history">
+      <strong>Audit history</strong>
+      <span>Tenant audit log and individual record history</span>
+    </div>
+  </div>
+  <figcaption>Audit data flow. Changes are captured asynchronously; the stored history is queried separately from the write path.</figcaption>
+</figure>
+
 We ended up with more functionality than we'd been asked to build. We can audit changes to schemas, datasets, fields and users, as well as record metadata. I didn't have to implement a separate audit trail for any of those entities. In fact, I ended up having to exclude information that wasn't relevant to the customer rather than explicitly including everything they might want to see.
 
 When a new entity is added to the data model, we don't have to think about including it in the audit trail. We have to make a decision if we don't want to include it.
