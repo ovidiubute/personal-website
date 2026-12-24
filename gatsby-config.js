@@ -7,7 +7,7 @@ module.exports = {
         subtitle: "Engineering leader & software architect",
         description: "Ovidiu Bute is an engineering leader and software architect building AI-native, multi-tenant SaaS platforms.",
         siteUrl: "https://ovidiu.dev",
-        defaultPreviewImage: "/favicon-32x32.png",
+        defaultPreviewImage: "/og-default.png",
         author: {
           name: "Ovidiu Bute",
           bio: "Engineering leader and software architect building AI-native SaaS platforms",
@@ -15,7 +15,7 @@ module.exports = {
           links: {
             linkedin: "https://linkedin.com/in/ovidiubute",
             github: "https://github.com/ovidiubute",
-            mail: "hello@ovidiu.dev",
+            mail: "mailto:hello@ovidiu.dev",
             twitter: "",
             instagram: "",
           },

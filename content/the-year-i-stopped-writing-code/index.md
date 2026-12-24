@@ -2,6 +2,7 @@
 title: The Year I Stopped Writing Code
 date: 2026-12-24
 description: A year of building a production SaaS platform without writing code by hand, and what happened when reviewing it became the hard part.
+coverImage: /social/the-year-i-stopped-writing-code.png
 draft: false
 slug: /blog/the-year-i-stopped-writing-code
 template: post
