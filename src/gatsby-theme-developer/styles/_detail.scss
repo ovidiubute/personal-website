@@ -364,3 +364,70 @@ article.page.detail {
     .audit-arrow-5::before { content: "\2190"; }
   }
 }
+
+// Floci contribution loop. The SVG keeps the branch and feedback path intact
+// while scaling with the article column.
+.floci-diagram {
+  margin: $space-8 0;
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 470px;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  .floci-nodes rect {
+    fill: $white;
+    stroke: $gray-300;
+  }
+
+  .floci-nodes .floci-highlight {
+    fill: rgba($accent, 0.04);
+    stroke: $accent;
+  }
+
+  text {
+    font-family: $font-family-base;
+    font-size: 13px;
+    fill: $gray-700;
+    text-anchor: middle;
+  }
+
+  .floci-label {
+    font-family: $font-family-display;
+    font-size: 15px;
+    font-weight: 600;
+    fill: $black;
+  }
+
+  .floci-connections {
+    fill: none;
+    stroke: $gray-600;
+    stroke-width: 1.2;
+  }
+
+  .floci-arrowhead { fill: $gray-600; }
+
+  .floci-feedback {
+    fill: none;
+    stroke: $accent;
+    stroke-width: 1.4;
+    stroke-dasharray: 4 3;
+  }
+
+  .floci-feedback-arrowhead,
+  .floci-feedback-label { fill: $accent; }
+
+  .floci-feedback-label { font-size: 12px; }
+
+  figcaption {
+    margin-top: $space-3;
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: $gray-600;
+  }
+}

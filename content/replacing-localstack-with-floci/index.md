@@ -67,6 +67,51 @@ In my [previous post about building our audit trail](/blog/building-an-audit-tra
 
 With Floci I had a very clear idea of what the result should be. I could have Claude write a little program using the AWS SDK, run it against AWS and run it against Floci. If the results were different, we had something concrete to work on. I could then deploy our infrastructure and run our own integration tests against it.
 
+<figure class="floci-diagram">
+  <svg viewBox="0 0 408 472" role="img" aria-labelledby="floci-diagram-title floci-diagram-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="floci-diagram-title">The Floci contribution feedback loop</title>
+    <desc id="floci-diagram-desc">Claude investigates a failing integration test, compares AWS SDK responses from real AWS and Floci, implements and tests a fix, and submits a pull request. CI and review feedback goes back to Claude until the maintainers accept the contribution.</desc>
+    <defs>
+      <marker id="floci-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="floci-arrowhead"></path></marker>
+      <marker id="floci-feedback-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="floci-feedback-arrowhead"></path></marker>
+    </defs>
+    <g class="floci-connections" marker-end="url(#floci-arrow)">
+      <path d="M 200 58 V 79"></path>
+      <path d="M 200 128 V 146 H 94 V 164"></path>
+      <path d="M 200 146 H 306 V 164"></path>
+      <path d="M 94 220 V 237 H 200 V 253"></path>
+      <path d="M 306 220 V 237 H 200 V 253"></path>
+      <path d="M 200 312 V 333"></path>
+      <path d="M 200 392 V 417"></path>
+    </g>
+    <path class="floci-feedback" d="M 292 363 H 401 V 104 H 292" marker-end="url(#floci-feedback-arrow)"></path>
+    <g class="floci-nodes">
+      <rect x="108" y="4" width="184" height="54" rx="4"></rect>
+      <text x="200" y="25" class="floci-label">Failed integration test</text>
+      <text x="200" y="43">Missing AWS behaviour</text>
+      <rect x="108" y="80" width="184" height="48" rx="4" class="floci-highlight"></rect>
+      <text x="200" y="109" class="floci-label">Claude Code</text>
+      <rect x="8" y="165" width="172" height="55" rx="4" class="floci-highlight"></rect>
+      <text x="94" y="187" class="floci-label">Real AWS</text>
+      <text x="94" y="205">Expected behaviour</text>
+      <rect x="220" y="165" width="172" height="55" rx="4"></rect>
+      <text x="306" y="187" class="floci-label">Floci</text>
+      <text x="306" y="205">Actual behaviour</text>
+      <rect x="108" y="254" width="184" height="58" rx="4"></rect>
+      <text x="200" y="277" class="floci-label">Implement &amp; test fix</text>
+      <text x="200" y="296">Submit pull request</text>
+      <rect x="108" y="334" width="184" height="58" rx="4"></rect>
+      <text x="200" y="356" class="floci-label">AI review &amp; CI checks</text>
+      <text x="200" y="375">Maintainer review</text>
+      <rect x="108" y="418" width="184" height="46" rx="4"></rect>
+      <text x="200" y="446" class="floci-label">PR merged</text>
+    </g>
+    <text class="floci-feedback-label" x="346" y="339">Changes</text>
+    <text class="floci-feedback-label" x="346" y="353">requested</text>
+  </svg>
+  <figcaption>The contribution loop: AWS provides a reference for the expected behaviour; tests and review feedback guide the implementation.</figcaption>
+</figure>
+
 On the product I work on, we're the ones designing the API in the first place. We're also designing the data model, deciding what information a customer needs and trying to anticipate the kinds of things they're going to want to do with it in the future. I can't give Claude access to another instance of our product to find out what an API we haven't designed yet should do.
 
 This doesn't mean that implementing an AWS emulator is easy, or that the design of the emulator itself doesn't matter. It does mean that a large portion of the work I was asking Claude to do had a very well-defined outcome, which it could independently verify. And there were people who understood the codebase better than I did on the other side of the pull requests.
