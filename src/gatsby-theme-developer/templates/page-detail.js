@@ -5,6 +5,7 @@ import PageDetail from "gatsby-theme-developer/src/components/PageDetail";
 import Header from "../components/Header";
 import useSiteMetadata from "gatsby-theme-developer/src/hooks/use-site-metadata";
 import LatestPosts from "../components/LatestPosts";
+import HomepageIntro from "../components/HomepageIntro";
 
 const PageTemplate = ({data, location}) => {
   const {
@@ -35,16 +36,17 @@ const PageTemplate = ({data, location}) => {
     metaDescription={page.description ? page.description : description}
     metaUrlPath={page.slug}
     metaPreviewImage={page.coverImage}>
+    {isHomepage && (
+      <>
+        <HomepageIntro />
+        <LatestPosts posts={posts} />
+      </>
+    )}
     <PageDetail title={page.title}
                 slug={page.slug}
                 date={page.date}
                 coverImage={page.coverImage}
                 content={htmlContent}/>
-    {isHomepage && (
-      <>
-        <LatestPosts posts={posts} />
-      </>
-    )}
   </Layout>
 }
 
